@@ -551,14 +551,29 @@ section { padding: 72px 0; }
 }
 .demo-placeholder small { font-weight: 400; }
 .demo-video { margin: 44px auto 0; max-width: 960px; }
-.demo-video video {
+.yt-facade, .demo-video iframe {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
+  border: 0;
+  padding: 0;
   border-radius: var(--radius);
+  overflow: hidden;
   background: #0b2e1f;
   box-shadow: 0 18px 44px rgba(20, 58, 43, 0.18);
 }
+.yt-facade { position: relative; cursor: pointer; }
+.yt-facade img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+.yt-facade:hover img { transform: scale(1.015); }
+.yt-play {
+  position: absolute; left: 53%; top: 87%; width: 84px; height: 60px; margin: -30px 0 0 -42px;
+  background: #ff0000; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .2s ease;
+}
+.yt-play::after {
+  content: ""; position: absolute; left: 50%; top: 50%; margin: -13px 0 0 -9px;
+  border-left: 26px solid #fff; border-top: 13px solid transparent; border-bottom: 13px solid transparent;
+}
+.yt-facade:hover .yt-play, .yt-facade:focus-visible .yt-play { transform: scale(1.08); }
 .demo-caption { margin-top: 14px; text-align: center; color: var(--muted); font-size: 0.92rem; font-weight: 600; }
 
 /* ===== Product screenshot gallery ===== */
@@ -1403,10 +1418,10 @@ details p { padding: 0 20px 16px; font-size: 0.93rem; }
       </div>
     </div>
     <div class="demo-video" id="demo">
-      <video controls preload="metadata" playsinline poster="media/recogst-demo-poster.jpg" aria-label="RecoGST full product demo">
-        <source src="media/recogst-demo.mp4" type="video/mp4">
-        Your browser can't play this video. <a href="media/recogst-demo.mp4">Download the RecoGST demo (MP4)</a>.
-      </video>
+      <button type="button" class="yt-facade" data-yt="J8eNhpHNjuA" aria-label="Play the RecoGST full product demo video">
+        <img src="media/recogst-demo-thumb.jpg" alt="RecoGST full demo: AI Powered Excel Tool for GST Reconciliation, full-year reconciliation in 1 minute" loading="lazy" width="1280" height="720">
+        <span class="yt-play" aria-hidden="true"></span>
+      </button>
       <p class="demo-caption">Full product demo · 9 min — Tally import, GSTR-2B import, GST Reco, Matching sheet, Reports and Eligible ITC</p>
     </div>
   </div>
@@ -2135,6 +2150,19 @@ if (shotsMarquee) {
     requestAnimationFrame(glide);
   })();
 }
+
+// Demo video: show our cover, load the YouTube player only when clicked
+document.querySelectorAll('.yt-facade').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + btn.dataset.yt + '?autoplay=1&rel=0&modestbranding=1';
+    f.title = 'RecoGST full product demo';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    btn.replaceWith(f);
+  });
+});
 </script>
 </body>
 </html>
